@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
-const details = () => {
+const MovieDetails = () => {
   const id = useLocalSearchParams().id;
   return (
     <View>
@@ -10,6 +10,6 @@ const details = () => {
   );
 };
 
-export default details;
+export default MovieDetails;
 
 const styles = StyleSheet.create({});
