@@ -40,6 +40,7 @@ const _layout = () => {
           height: "100%",
           justifyContent: "center",
           alignItems: "center",
+          marginTop: 6,
         },
         tabBarStyle: {
           backgroundColor: "#0f0d23",
