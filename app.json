@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Movie-App",
+    "name": "MovieFlix",
     "slug": "Mobile-Movie-App",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,14 +13,16 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "foregroundImage": "./assets/images/logo.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/images/logo.png",
+      "output": "static"
     },
     "plugins": [
       "expo-router",
@@ -28,7 +30,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/logo.png",
           "imageWidth": 76
         }
       ]
