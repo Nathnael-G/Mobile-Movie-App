@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 
-const useFetch = <T>(fetchFunction = () => Promise<T>, autoFetch = true) => {
+const useFetch = <T>(
+  fetchFunction: () => Promise<T>,
+  autoFetch = true,
+) => {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<Error | null>(null);
@@ -11,6 +14,7 @@ const useFetch = <T>(fetchFunction = () => Promise<T>, autoFetch = true) => {
       setError(null);
       const result = await fetchFunction();
       setData(result);
+      return result;
     } catch (err) {
       // @ts-ignore
       setError(

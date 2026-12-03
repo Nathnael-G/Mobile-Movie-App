@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, Image, Text, View } from "react-native";
 import { icons } from "../../../constants/icons";
 import { images } from "../../../constants/images";
 import { fetchMovies } from "../../../services/api";
+import { updateSearchCount } from "../../../services/appwrite";
 import useFetch from "../../../services/useFetch";
 
 const Search = () => {
@@ -25,7 +26,10 @@ const Search = () => {
   useEffect(() => {
     const timeoutId = setTimeout(async () => {
       if (searchQuery.trim()) {
-        await loadMovies();
+        const results = await loadMovies();
+        if (results) {
+          await updateSearchCount(searchQuery, results);
+        }
       } else {
         reset();
       }
