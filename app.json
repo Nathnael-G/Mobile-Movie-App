@@ -7,9 +7,7 @@
     "icon": "./assets/images/logo.png",
     "scheme": "mobilemovieapp",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
+    "ios": {},
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -17,22 +15,30 @@
       },
       "predictiveBackGestureEnabled": false
     },
+
     "web": {
       "bundler": "metro",
       "favicon": "./assets/images/logo.png",
       "output": "static"
     },
+
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#101827",
           "image": "./assets/images/logo.png",
-          "imageWidth": 76
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#101827",
+            "image": "./assets/images/logo.png"
+          }
         }
       ]
     ],
+
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
