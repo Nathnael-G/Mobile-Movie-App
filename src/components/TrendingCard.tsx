@@ -8,7 +8,7 @@ const TrendingCard = ({
   index,
 }: TrendingCardProps) => {
   return (
-    <Link href={`/movies/${movie_id}` as Href} asChild>
+    <Link href={`/movie/${movie_id}` as Href} asChild>
       <TouchableOpacity className="relative w-32 pl-5">
         <Image
           source={{ uri: poster_url }}
