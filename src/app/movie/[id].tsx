@@ -1,7 +1,13 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { icons } from "../../../constants/icons";
 import { fetchMovieDetails } from "../../../services/api";
+import {
+  isMovieSaved,
+  removeSavedMovie,
+  saveMovie,
+} from "../../../services/appwrite";
 import useFetch from "../../../services/useFetch";
 
 interface MovieInfoProps {
@@ -21,6 +27,57 @@ const MovieInfo = ({ label, value }: MovieInfoProps) => (
 const MovieDetails = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: movie, loading, error } = useFetch(() => fetchMovieDetails(id));
+  const [isSaving, setIsSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [checkingSaved, setCheckingSaved] = useState(true);
+
+  // Check whether the movie is already saved
+  useEffect(() => {
+    let isMounted = true;
+
+    const checkSaved = async () => {
+      try {
+        const result = await isMovieSaved(Number(id));
+
+        if (isMounted) {
+          setSaved(result);
+        }
+      } catch (error) {
+        console.error("Error checking saved status:", error);
+      } finally {
+        if (isMounted) {
+          setCheckingSaved(false);
+        }
+      }
+    };
+
+    checkSaved();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
+
+  // Toggle save and remove
+  const handleSaveMovie = async () => {
+    if (!movie || isSaving || checkingSaved) return;
+
+    try {
+      setIsSaving(true);
+
+      if (saved) {
+        await removeSavedMovie(movie.id);
+        setSaved(false);
+      } else {
+        await saveMovie(movie);
+        setSaved(true);
+      }
+    } catch (error) {
+      console.error("Error updating saved movie:", error);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   if (loading)
     return <Text className="mt-20 text-center text-white">Loading…</Text>;
@@ -53,7 +110,22 @@ const MovieDetails = () => {
           />
         </View>
         <View className="flex-col items-start justify-center px-5 mt-5">
-          <Text className="text-xl font-bold text-white">{movie.title}</Text>
+          <View className="flex-row items-center justify-between w-full">
+            <Text className="text-xl font-bold text-white">{movie.title}</Text>
+            <TouchableOpacity
+              onPress={handleSaveMovie}
+              disabled={isSaving || checkingSaved}
+              className={`rounded-full p-4 flex flex-row items-center justify-center border ${
+                saved ? "border-yellow-500 bg-yellow-500/20" : "border-dark-100"
+              }`}
+            >
+              <Image
+                source={icons.save}
+                className="size-5"
+                tintColor={saved ? "#eab308" : "#ffffff"}
+              />
+            </TouchableOpacity>
+          </View>
           <View className="flex-row items-center mt-2 gap-x-1">
             <Text className="text-sm text-light-200">
               {movie.release_date?.split("-")[0]}
@@ -68,9 +140,6 @@ const MovieDetails = () => {
             </Text>
             <Text className="text-sm text-light-200">
               ({movie?.vote_count} votes)
-            </Text>
-            <Text className="text-sm text-light-200">
-              {movie.genres.map((genre) => genre.name).join(", ")}
             </Text>
           </View>
           <MovieInfo label="Overview" value={movie.overview} />

@@ -2,11 +2,119 @@ import { Client, Databases, ID, Query } from "react-native-appwrite";
 
 const DATABASE_ID = process.env.EXPO_PUBLIC_APPWRITE_DATABASE_ID!;
 const COLLECTION_ID = process.env.EXPO_PUBLIC_APPWRITE_TABLE_ID!;
+const SAVED_COLLECTION_ID = process.env.EXPO_PUBLIC_APPWRITE_SAVED_TABLE_ID!;
 
 const client = new Client()
   .setEndpoint("https://nyc.cloud.appwrite.io/v1")
   .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID!);
 const database = new Databases(client);
+
+export const saveMovie = async (movie: MovieDetails) => {
+  if (!movie?.id) throw new Error("saveMovie: movie id is required");
+
+  try {
+    // Prevent duplicates: check if already saved by movie_id
+    const existing = await database.listDocuments(
+      DATABASE_ID,
+      SAVED_COLLECTION_ID,
+      [Query.equal("movie_id", movie.id), Query.limit(1)],
+    );
+
+    if (existing.documents.length > 0) {
+      console.log("[saveMovie] already saved:", movie.id);
+      return existing.documents[0]; // already saved
+    }
+
+    const doc = await database.createDocument(
+      DATABASE_ID,
+      SAVED_COLLECTION_ID,
+      ID.unique(),
+      {
+        movie_id: movie.id,
+        title: movie.title ?? "",
+        poster_url: movie.poster_path
+          ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
+          : "",
+        // user_id: user?.$id, // uncomment if you have auth
+        $createdAt: new Date().toISOString(),
+      },
+    );
+
+    return doc;
+  } catch (error) {
+    const e = error as any;
+    console.error("[saveMovie] Appwrite error:", {
+      message: e?.message,
+      code: e?.code,
+      type: e?.type,
+    });
+    throw error;
+  }
+};
+
+export const getSavedMovies = async (): Promise<MovieDetails[]> => {
+  try {
+    const result = await database.listDocuments(
+      DATABASE_ID,
+      SAVED_COLLECTION_ID,
+    );
+
+    const movies = await Promise.all(
+      result.documents.map(async (doc) => {
+        const response = await fetch(
+          `https://api.themoviedb.org/3/movie/${doc.movie_id}?api_key=${process.env.EXPO_PUBLIC_MOVIE_API_KEY}`,
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch movie details");
+        }
+
+        return response.json();
+      }),
+    );
+
+    return movies;
+  } catch (error) {
+    console.error("Error fetching saved movies:", error);
+    throw error;
+  }
+};
+
+export const isMovieSaved = async (movieId: number): Promise<boolean> => {
+  try {
+    const result = await database.listDocuments(
+      DATABASE_ID,
+      SAVED_COLLECTION_ID,
+      [Query.equal("movie_id", movieId), Query.limit(1)],
+    );
+
+    return result.documents.length > 0;
+  } catch (error) {
+    console.error("Error checking saved movie:", error);
+    throw error;
+  }
+};
+
+export const removeSavedMovie = async (movieId: number): Promise<void> => {
+  try {
+    const result = await database.listDocuments(
+      DATABASE_ID,
+      SAVED_COLLECTION_ID,
+      [Query.equal("movie_id", movieId), Query.limit(1)],
+    );
+
+    if (result.documents.length > 0) {
+      await database.deleteDocument(
+        DATABASE_ID,
+        SAVED_COLLECTION_ID,
+        result.documents[0].$id,
+      );
+    }
+  } catch (error) {
+    console.error("Error removing saved movie:", error);
+    throw error;
+  }
+};
 
 export const updateSearchCount = async (query: string, movies: Movie[]) => {
   if (
