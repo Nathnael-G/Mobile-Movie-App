@@ -170,3 +170,53 @@ export const getTrendingMovies = async (): Promise<TrendingMovie[]> => {
     return [];
   }
 };
+
+export const getRecentSearches = async () => {
+  try {
+    const result = await database.listDocuments(DATABASE_ID, COLLECTION_ID, [
+      Query.orderDesc("$updatedAt"),
+      Query.limit(20),
+    ]);
+
+    return result.documents;
+  } catch (error) {
+    console.error("Error fetching recent searches:", error);
+    return [];
+  }
+};
+
+export const clearSearchHistory = async () => {
+  try {
+    const result = await database.listDocuments(DATABASE_ID, COLLECTION_ID, [
+      Query.limit(100),
+    ]);
+
+    await Promise.all(
+      result.documents.map((doc) =>
+        database.deleteDocument(DATABASE_ID, COLLECTION_ID, doc.$id),
+      ),
+    );
+  } catch (error) {
+    console.error("Error clearing search history:", error);
+    throw error;
+  }
+};
+
+export const clearSelectedSearches = async (
+  searchIds: string[],
+): Promise<void> => {
+  try {
+    if (!searchIds || searchIds.length === 0) return;
+
+    await Promise.all(
+      searchIds.map((id) =>
+        database.deleteDocument(DATABASE_ID, COLLECTION_ID, id),
+      ),
+    );
+
+    console.log("Selected searches deleted successfully.");
+  } catch (error) {
+    console.error("Error deleting selected searches:", error);
+    throw error;
+  }
+};
