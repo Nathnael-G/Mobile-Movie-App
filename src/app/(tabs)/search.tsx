@@ -88,11 +88,21 @@ const Search = () => {
           }
           ListEmptyComponent={
             !loading && !error ? (
-              <View className="px-5 mt-10">
-                <Text className="text-center text-gray-500">
+              <View className="items-center justify-center px-5 mt-8">
+                <Image
+                  source={images.emptySearch}
+                  className="w-64 h-64 mb-4"
+                  resizeMode="contain"
+                />
+                <Text className="text-lg font-semibold text-center text-white">
                   {searchQuery.trim()
-                    ? "No movies found"
+                    ? `No movies found for "${searchQuery.trim()}"`
                     : "Search for a movie"}
+                </Text>
+                <Text className="mt-1 text-sm text-center text-gray-400">
+                  {searchQuery.trim()
+                    ? "Try checking the spelling or searching for another title."
+                    : "Find your next favorite film."}
                 </Text>
               </View>
             ) : null

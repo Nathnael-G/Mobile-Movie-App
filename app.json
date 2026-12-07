@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "MovieFlix",
-    "slug": "Mobile-Movie-App",
+    "slug": "movieflix",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
@@ -13,15 +13,14 @@
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/logo.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.nathnaelgsteam.movieflix"
     },
-
     "web": {
       "bundler": "metro",
       "favicon": "./assets/images/logo.png",
       "output": "static"
     },
-
     "plugins": [
       "expo-router",
       [
@@ -38,10 +37,20 @@
         }
       ]
     ],
-
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "f1340d34-dbe5-46e8-83f9-4ce79de08d85"
+      }
+    },
+    "owner": "nathnaelgs-team"
   }
 }

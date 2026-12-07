@@ -57,23 +57,52 @@ export const getSavedMovies = async (): Promise<MovieDetails[]> => {
     const result = await database.listDocuments(
       DATABASE_ID,
       SAVED_COLLECTION_ID,
+      [Query.limit(100)],
     );
+
+    if (result.documents.length === 0) {
+      return [];
+    }
+
+    const apiKey = process.env.EXPO_PUBLIC_MOVIE_API_KEY;
+
+    if (!apiKey) {
+      throw new Error("TMDB API key is missing. Check your .env file.");
+    }
 
     const movies = await Promise.all(
       result.documents.map(async (doc) => {
-        const response = await fetch(
-          `https://api.themoviedb.org/3/movie/${doc.movie_id}?api_key=${process.env.EXPO_PUBLIC_MOVIE_API_KEY}`,
-        );
+        try {
+          if (!doc.movie_id) {
+            console.warn("Invalid saved movie document:", doc.$id);
+            return null;
+          }
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch movie details");
+          const response = await fetch(
+            `https://api.themoviedb.org/3/movie/${doc.movie_id}?api_key=${apiKey}`,
+          );
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+
+            console.error("TMDB API error:", {
+              movieId: doc.movie_id,
+              status: response.status,
+              message: errorData.status_message,
+            });
+
+            return null;
+          }
+
+          return await response.json();
+        } catch (error) {
+          console.error(`Error fetching movie ${doc.movie_id}:`, error);
+          return null;
         }
-
-        return response.json();
       }),
     );
 
-    return movies;
+    return movies.filter((movie): movie is MovieDetails => movie !== null);
   } catch (error) {
     console.error("Error fetching saved movies:", error);
     throw error;
